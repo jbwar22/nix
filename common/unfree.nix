@@ -3,9 +3,11 @@
   "corefonts"
   "discord"
   "discord-unwrapped"
+  "fish_cursor_pack.zip"
   "msodbcsql17"
   "nvidia-settings"
   "nvidia-x11"
+  "posy-cursors"
   "pycharm-professional"
   "slack"
   "spotify"
@@ -13,5 +15,4 @@
   "steam-unwrapped"
   "vista-fonts"
   "zoom"
-  "posy-cursors"
 ]
