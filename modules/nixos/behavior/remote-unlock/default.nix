@@ -66,7 +66,6 @@ in {
         "/etc/ssh/encrypted_host_key" = "${cfg.encryptedFilesDir}/encrypted_host_key";
       };
       systemd = {
-        enable = mkDefault true;
         tpm2.enable = true;
         initrdBin = [
           tpm2-tools

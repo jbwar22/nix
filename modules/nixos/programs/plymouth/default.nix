@@ -32,7 +32,6 @@ in {
       else cfg.adi1090x-theme;
   in ecfg {
     boot.kernelParams = [ "quiet" ];
-    boot.initrd.systemd.enable = true;
     boot.plymouth = mkMerge [
       {
         enable = true;
