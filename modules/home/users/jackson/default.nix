@@ -12,11 +12,6 @@
       programs = {
         fcitx5.user-dictionary = clib.ageOrNull config "fcitx5-mozc-user_dictionary";
       };
-
-      services = {
-        # afuse-sshfs.enable = true;
-        afuse-archive.enable = true;
-      };
     };
   };
 }
