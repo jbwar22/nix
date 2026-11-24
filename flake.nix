@@ -2,7 +2,7 @@
   description = "jbwar22's system config, home config, and more";
 
   inputs = {
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11-small";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     systems.url = "github:nix-systems/x86_64-linux";
     impermanence-subvolumes = {
@@ -15,11 +15,11 @@
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-26.05";
+      url = "github:nix-community/nixvim/main";
       # inputs.nixpkgs.follows = "nixpkgs-stable";
       inputs.systems.follows = "systems";
       inputs.flake-parts.follows = "flake-parts";
@@ -38,7 +38,7 @@
       inputs.flake-parts.follows = "flake-parts";
     };
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.0.0";
+      url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
     ani2xcursor = {
