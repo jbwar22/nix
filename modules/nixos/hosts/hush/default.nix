@@ -16,9 +16,12 @@
       };
 
       behavior = {
-        systemd-boot.enable = true;
-        systemd-boot.fixResolution = true;
-        secure-boot.enable = true;
+        systemd-boot = {
+          enable = true;
+          fixResolution = true;
+          secureBoot = true;
+          bootTries = 2;
+        };
         kernel.default = pkgs.linuxPackages_latest;
         virtualisation.enable = true;
         impermanence = {
