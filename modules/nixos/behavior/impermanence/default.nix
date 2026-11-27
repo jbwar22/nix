@@ -42,14 +42,18 @@ in {
         {
           inherit (cfg) device mntOptions subvol;
           mntPoint = "/persist";
+          snapshotDir = "frozen";
           origins = [
             {
               path = "back/root";
               label = "back";
+              subvol = "back";
+              snapshot = true;
             }
             {
               path = "local/root";
               label = "local";
+              subvol = "local";
             }
           ];
         }
