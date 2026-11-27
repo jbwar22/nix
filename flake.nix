@@ -2,7 +2,7 @@
   description = "jbwar22's system config, home config, and more";
 
   inputs = {
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11-small";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     systems.url = "github:nix-systems/x86_64-linux";
     impermanence-subvolumes = {
