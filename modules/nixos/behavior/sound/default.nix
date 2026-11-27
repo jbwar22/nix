@@ -35,7 +35,6 @@ in {
       wireplumber.enable = true;
       # wireplumber.package = pkgs.wireplumber-unstable;
       pulse.enable = true;
-      jack.enable = true;
       alsa.enable = true;
     } (mkIf cfg.rnnoise.enable {
       extraLadspaPackages = [ pkgs.rnnoise-plugin ];

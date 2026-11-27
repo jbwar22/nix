@@ -28,10 +28,6 @@ in {
 
     services.avahi = {
       enable = mkDefault true;
-      publish = {
-        enable = mkDefault true;
-        userServices = mkDefault true;
-      };
     };
     
     networking.firewall = {
