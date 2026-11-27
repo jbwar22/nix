@@ -16,6 +16,7 @@ let
   inherit (clib)
   mkIfElse;
   inherit (pkgs)
+  jq
   sbctl;
 
   # path is present if boot is not blessed (even if it becomes blessed after boot)
@@ -74,7 +75,7 @@ in {
           DefaultDependencies = false;
         };
         serviceConfig = {
-          type = "oneshot";
+          Type = "oneshot";
           ExecStart = "${config.boot.initrd.systemd.package}/bin/systemctl reboot --force";
         };
       };
@@ -92,6 +93,40 @@ in {
           systemctl is-active --quiet systemd-bless-boot.service && { echo "boot is blessed. exiting..."; exit 0; }
           echo "unblessed boot failed. rebooting..."
           systemctl reboot
+        '';
+      };
+
+      unblessed-rollback-check = {
+        description = "record whether we rolled back due to a failed boot";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "local-fs.target" ];
+        path = [ config.systemd.package jq ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          RuntimeDirectory = "unblessed-rollback-check";
+          RuntimeDirectoryPreserve = true;
+        };
+        script = ''
+          out="/run/unblessed-rollback-check/is-rollback"
+          rm -f "$out"
+          bootctl list --json=short 2>/dev/null \
+          | jq '
+            # get generation number from entry
+            def gen: (.version | capture("Generation (?<n>[0-9]+)") | .n | tonumber)?;
+
+            # get booted entry
+            (map(select(.isSelected == true)) | first) as $cur
+
+            # get current generation number
+            | ($cur | gen) as $curgen
+
+            # search for entries with higher generation number
+            | [ .[] | select((gen // -1) > $curgen) ] as $newer
+
+            # check if all newer entries have no tries left
+            | ($newer | length > 0) and ($newer | all(.triesLeft == 0))
+          ' > "$out"
         '';
       };
     };
