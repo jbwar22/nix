@@ -52,12 +52,36 @@ in {
       enable = true;
       enableCompletion = true;
       shellAliases = config.custom.home.opts.aliases;
-      bashrcExtra = ''
+      bashrcExtra = let
+        whiteColor = "\\[\\033[0m\\]";
+        redColor = "\\[\\033[38;5;203m\\]";
+        userColor = "\\[\\033[38;5;166m\\]";
+        userName = "\\u";
+        hostColor = "\\[${cfg.hostcolor}\\]";
+        hostName = "\\h";
+        dir = "\\W";
+        historyNumber = "\\!";
+      in ''
         if [[ $- == *i* ]]; then # interactive only
           :
           ${sourcedFiles}
         fi
-        PS1="\[\033[38;5;166m\]\u\[\033[0m\]@\[${cfg.hostcolor}\]\h\[\033[0m\]:\W \! $ "
+
+        warning=""
+
+        if [ $(cat /run/unblessed-rollback-check/is-rollback) = "true" ]; then
+          warning="''${warning}R"
+        fi
+
+        if systemctl is-failed --quiet; then
+          warning="''${warning}F"
+        fi
+
+        if [ "$warning" != "" ]; then
+          warning="[${redColor}''${warning}${whiteColor}] "
+        fi
+
+        PS1="''${warning}${userColor}${userName}${whiteColor}@${hostColor}${hostName}${whiteColor}:${dir} ${historyNumber} $ "
       '';
     };
 
