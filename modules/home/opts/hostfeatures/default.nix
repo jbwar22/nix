@@ -21,6 +21,7 @@ in {
     hasTmpfsRoot = mkDisableOption "root is tmpfs";
     hasFlatpak = mkDisableOption "has flatpak";
     hasDocker = mkDisableOption "has docker";
+    hasBootTries = mkDisableOption "has boot tries";
   };
 
   config = if (osConfig != false) then (opt {
@@ -37,5 +38,6 @@ in {
     hasTmpfsRoot = osConfig.fileSystems."/".fsType == "tmpfs";
     hasFlatpak = osConfig.services.flatpak.enable;
     hasDocker = osConfig.virtualisation.docker.enable;
+    hasBootTries = osConfig.custom.nixos.behavior.systemd-boot.bootTries != 0;
   }) else {};
 }

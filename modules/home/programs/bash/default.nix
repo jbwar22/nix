@@ -14,6 +14,8 @@ let
   oneOf
   path
   str;
+
+  hf = config.custom.home.opts.hostfeatures;
 in {
   options = eopt {
     hostcolor = mkOption {
@@ -69,9 +71,11 @@ in {
 
         warning=""
 
-        if [ $(cat /run/unblessed-rollback-check/is-rollback) = "true" ]; then
-          warning="''${warning}R"
-        fi
+        ${if hf.hasBootTries then ''
+          if [ "$(cat /run/unblessed-rollback-check/is-rollback)" = "true" ]; then
+            warning="''${warning}R"
+          fi
+        '' else ""}
 
         if systemctl is-failed --quiet; then
           warning="''${warning}F"
