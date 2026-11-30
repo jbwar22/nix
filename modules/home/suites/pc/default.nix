@@ -8,5 +8,8 @@ ns.enable {
       keyring.enable = true;
       ente-auth.enable = true;
     };
+    behavior = {
+      systembus-notify.enable = true;
+    };
   };
 }

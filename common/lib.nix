@@ -411,4 +411,16 @@ in rec {
   );
 
   unstableUntilStableReaches = channels: untilReachesBatch channels.stable channels.unstable;
+
+  systembusNotify = (pkgs: summary: body:
+    "${pkgs.dbus}/bin/dbus-send --system / net.nuetzlich.SystemNotifications.Notify 'string:${summary}' 'string:${body}'"
+  );
+
+  # [ { c = "condition"; v = "value"; } ... ] "default"
+  conditionChain = conditions: default:
+    if conditions == []
+    then default
+    else let
+      h = head conditions;
+    in if h.c then h.v else conditionChain (tail conditions) default;
 }
