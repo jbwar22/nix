@@ -27,7 +27,8 @@ in {
 
     virtualisation.oci-containers.backend = "docker";
 
-    users = setUserGroups admins [ "docker" ];
+    # security warning!
+    # users = setUserGroups admins [ "docker" ];
 
     custom.nixos.behavior.impermanence.paths = [ "/var/lib/docker" ];
   };
