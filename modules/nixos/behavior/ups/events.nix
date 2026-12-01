@@ -1,4 +1,4 @@
-let
+upsName: let
   optionOrDefault = options: key: default: if options?${key} then options.${key} else default;
   mkEvent = options: builtins.mapAttrs (optionName: default: optionOrDefault options optionName default) {
     wallMessage = null;
@@ -11,42 +11,42 @@ let
 in {
   # see apccontrol(8)
   annoyme = mkEvent {
-    wallMessage = "Power problems please logoff.";
+    wallMessage = "Power problems with UPS ${upsName}. Please logoff.";
   };
   battattach = mkEvent {};
   battdetach = mkEvent {};
   changeme = mkEvent {
-    wallMessage = "Emergency! UPS batteries have failed Change them NOW";
+    wallMessage = "Emergency! Batteries have failed on UPS ${upsName}. Change them NOW";
   };
   commfailure = mkEvent {
-    wallMessage = "Communications with UPS lost.";
+    wallMessage = "Warning communications lost with UPS ${upsName}";
   };
   commok = mkEvent {
-    wallMessage = "Communications with UPS restored.";
+    wallMessage = "Communications restored with UPS ${upsName}";
   };
   doreboot = mkEvent {
-    wallMessage = "Beginning Reboot Sequence";
+    wallMessage = "UPS ${upsName} initiating Reboot Sequence";
     extraActions = true;
     deprecated = true;
   };
   doshutdown = mkEvent {
-    wallMessage = "Beginning Shutdown Sequence";
+    wallMessage = "UPS ${upsName} initiated Shutdown Sequence";
     extraActions = true;
   };
   emergency = mkEvent {
-    wallMessage = "Emergency Shutdown. Possible UPS battery failure.";
+    wallMessage = "Emergency Shutdown. Possible battery failure on UPS ${upsName}.";
     extraActions = true;
   };
   failing = mkEvent {
-    wallMessage = "UPS battery power exhausted. Doing shutdown.";
+    wallMessage = "Battery power exhausted on UPS ${upsName}. Doing shutdown.";
     extraActions = true;
   };
   killpower = mkEvent {
-    wallMessage = "UPS now committed to shut down";
+    wallMessage = "Apccontrol doing: apcupsd --killpower on UPS ${upsName}";
     extraActions = true;
   };
   loadlimit = mkEvent {
-    wallMessage = "UPS  battery  discharge limit reached. Doing shutdown";
+    wallMessage = "Remaining battery charge below limit on UPS ${upsName}. Doing shutdown.";
     subsequentActions = true;
   };
   mainsback = mkEvent {
@@ -58,10 +58,10 @@ in {
     '';
   };
   onbattery = mkEvent {
-    wallMessage = "Power failure. Running on UPS batteries.";
+    wallMessage = "Power failure on UPS ${upsName}. Running on batteries.";
   };
   offbattery = mkEvent {
-    wallMessage = "Power has returned...";
+    wallMessage = "Power has returned on UPS ${upsName}...";
   };
   powerout = mkEvent {};
   remotedown = mkEvent {
@@ -69,11 +69,11 @@ in {
     subsequentActions = true;
   };
   runlimit = mkEvent {
-    wallMessage = "UPS battery runtime percent reached. Doing shutdown.";
+    wallMessage = "Remaining battery runtime below limit on UPS ${upsName}. Doing shutdown.";
     subsequentActions = true;
   };
   timeout = mkEvent {
-    wallMessage = "UPS battery runtime limit exceeded. Doing shutdown.";
+    wallMessage = "Battery time limit exceeded on UPS ${upsName}. Doing shutdown.";
     subsequentActions = true;
   };
   startselftest = mkEvent {};

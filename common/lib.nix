@@ -35,6 +35,7 @@ lib: let
   readDir
   recursiveUpdate
   removeSuffix
+  replaceStrings
   setAttrByPath
   setDefaultModuleLocation
   setFunctionArgs
@@ -423,4 +424,7 @@ in rec {
     else let
       h = head conditions;
     in if h.c then h.v else conditionChain (tail conditions) default;
+
+  # escape string for use within single quotes in bash
+  escapeSingleQuotes = replaceStrings [ "'" ] [ "'\\''" ];
 }

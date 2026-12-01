@@ -34,7 +34,7 @@
         i2c.enable = true;
         ups = {
           enable = true;
-          enableSystemBusNotify = true;
+          enableNotifications = true;
         };
         remote-unlock = {
           enable = true;

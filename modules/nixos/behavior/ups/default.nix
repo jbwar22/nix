@@ -1,4 +1,4 @@
-{ ns, lib, clib, pkgs, ...}:
+{ config, ns, lib, clib, pkgs, ...}:
 
 let
   inherit (ns)
@@ -6,17 +6,25 @@ let
   ecfg
   eopt;
   inherit (builtins)
-  mapAttrs
-  replaceStrings;
+  mapAttrs;
   inherit (lib)
+  mkDefault
   mkEnableOption
-  mkIf;
+  mkIf
+  mkOption;
+  inherit (lib.types)
+  str;
   inherit (clib)
   conditionChain
+  escapeSingleQuotes
   systembusNotify;
 in {
   options = eopt {
-    enableSystemBusNotify = mkEnableOption "send messages via systembus-notify";
+    enableNotifications = mkEnableOption "send messages via systembus-notify";
+    upsName = mkOption {
+      type = str;
+      default = "${config.custom.common.opts.host.hostname}-ups";
+    };
   };
 
   config = ecfg {
@@ -25,6 +33,7 @@ in {
       enable = true;
       # see apcupsd.conf(5)
       configText = ''
+        UPSNAME ${cfg.upsName}
         UPSTYPE usb
         NISIP 127.0.0.1
         BATTERYLEVEL 10
@@ -33,10 +42,10 @@ in {
       hooks = let
         # runs as `echo '${commands}' >> "$out/${eventname}"`, so we need to escape single quotes
         # see nixos/modules/services/monitoring/apcupsd.nix
-        notify = body: replaceStrings [ "'" ] [ "'\\''" ] (systembusNotify pkgs "UPS" body);
-        events = import ./events.nix;
+        notify = body: escapeSingleQuotes (systembusNotify pkgs "UPS" body);
+        events = import ./events.nix cfg.upsName;
         generatedHooks = mapAttrs (event: options:
-          mkIf cfg.enableSystemBusNotify (
+          mkIf cfg.enableNotifications (
             mkIf (options.wallMessage != null || options.conditionalWallMessage != null) (
               conditionChain [{
                 c = options.wallMessage != null;
@@ -50,5 +59,7 @@ in {
         ) events;
       in generatedHooks;
     };
+
+    services.systembus-notify.enable = mkDefault cfg.enableNotifications;
   };
 }
