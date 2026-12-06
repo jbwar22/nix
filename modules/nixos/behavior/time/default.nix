@@ -13,16 +13,14 @@ in {
   time.timeZone = config.custom.nixos.opts.secrets.timeZone;
 
   custom.nixos.behavior.impermanence.paths = mkIf null-tz [
-    { path = "/etc/localtime"; file = true; }
+    { path = "/etc/localtime"; origin = "local"; copyFile = true; }
   ];
 
   # timedatectl complains when /etc/localtime is a bind mount or otherwise can't be overwritten
   # as a fix, we only care about the bind mount at boot. As long as both are updated it's fine
   environment.systemPackages = mkIf null-tz (clib.mkIfElse imper-e [(writeShellScriptBin "set-timezone" ''
-      sudo umount -q /etc/localtime
-      sudo rm /etc/localtime
       sudo timedatectl set-timezone $1
-      cat /etc/localtime | sudo tee /persist/back/root/etc/localtime > /dev/null
+      sudo cp -P /etc/localtime /persist/local/root/etc/localtime
   '')] [(writeShellScriptBin "set-timezone" ''
       sudo timedatectl set-timezone $1
   '')]);

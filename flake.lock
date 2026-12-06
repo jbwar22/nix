@@ -196,11 +196,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795802431,
-        "narHash": "sha256-d43YcTmnEJguFGTM27LQJNDMsINFjsFCSwJQvTMYAhM=",
+        "lastModified": 1796589710,
+        "narHash": "sha256-Lnsq5ki1vxH8u5xDDdeNwO3hBQbT8CxPqkYOhBKqFMU=",
         "owner": "jbwar22",
         "repo": "impermanence-subvolumes",
-        "rev": "a73df3742e879b3575d8c18e757c8b7b05bd71a9",
+        "rev": "3add76fbc60378dbda0998c40ec8f50f467f431a",
         "type": "github"
       },
       "original": {
