@@ -98,6 +98,8 @@ in {
       };
     };
 
+    xdg.localBinInPath = true;
+
     custom.home.behavior.impermanence.paths = [
       "documents"
       "downloads"
