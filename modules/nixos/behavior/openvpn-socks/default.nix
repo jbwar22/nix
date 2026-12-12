@@ -112,8 +112,9 @@ in {
     };
 
     environment.systemPackages = [
+      # dev, route-nopull, persist-tun strictly needed for this implementation
       (writeShellScriptBin "openvpn-socks" ''
-        openvpn --config "$1" --dev ${tun} --route-nopull --persist-tun
+        openvpn --config "$1" --dev ${tun} --route-nopull --persist-tun --ping 10
       '')
     ];
   };
