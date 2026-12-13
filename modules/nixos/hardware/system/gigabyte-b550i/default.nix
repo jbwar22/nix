@@ -24,7 +24,7 @@ in {
       availableKernelModules = [ "nvme" "xhci_pci" "ahci" "usb_storage" "usbhid" "sd_mod" ];
 
       luks.devices."root" = {
-        device = "/dev/disk/by-uuid/bf17b001-806a-4773-b3f9-862597fb3c87";
+        device = "/dev/disk/by-uuid/66dfdfe0-0063-41fa-b09b-407d1eae3d70";
         bypassWorkqueues = true;
       };
     };
@@ -36,7 +36,7 @@ in {
     };
 
     fileSystems."/boot" =
-      { device = "/dev/disk/by-uuid/A550-E7F5";
+      { device = "/dev/disk/by-uuid/DE60-8D75";
         fsType = "vfat";
         options = [ "umask=0077" "defaults" ];
       };
@@ -76,12 +76,6 @@ in {
       { device = "/dev/disk/by-uuid/412c4acc-2414-4f2e-b144-c8a3d70ca14b";
         fsType = "btrfs";
         options = [ "subvol=/" "noatime" "ssd" "space_cache=v2" ];
-      };
-
-    fileSystems."/mnt/nix1" =
-      { device = "/dev/disk/by-uuid/4cdc67ca-2aa2-4a1b-b929-8c25d041cd35";
-        fsType = "btrfs";
-        options = [ "subvol=/" "noatime" "compress=lzo" "ssd" "space_cache=v2" ];
       };
 
     fileSystems."/mnt/arch/efi" =
