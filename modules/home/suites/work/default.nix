@@ -7,6 +7,7 @@ ns.enable {
       slack.enable = true;
       gchat.enable = true;
       yaak.enable = true;
+      uv.enablePersist = true;
     };
     services = {
       locker.enable = true;
