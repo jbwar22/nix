@@ -7,9 +7,22 @@ let
   eopt;
   inherit (lib)
   mkEnableOption
-  mkIf;
+  mkIf
+  mkMerge;
   inherit (clib)
   mkDisableOption;
+
+  simpleScript = name: version: src: pkgs.stdenvNoCC.mkDerivation {
+    inherit src version;
+    pname = name;
+    installPhase = ''
+      runHook preInstall
+      mkdir -p $out/share/mpv/scripts
+      cp ${name} $out/share/mpv/scripts/
+      runHook postInstall
+    '';
+    passthru.scriptName = name;
+  };
 in {
   options = eopt {
     compat = mkEnableOption "compatibility";
@@ -20,8 +33,24 @@ in {
     programs.mpv = {
       enable = true;
 
-      scripts = mkIf cfg.downmix [
-        inputs.jbwar22-mpv-scripts.packages.${pkgs.stdenv.hostPlatform.system}.downmix
+      scripts = mkMerge [
+        (mkIf cfg.downmix [
+          inputs.jbwar22-mpv-scripts.packages.${pkgs.stdenv.hostPlatform.system}.downmix
+        ])
+        [
+          (simpleScript "hold-to-speedup.lua" "3e6d012" (pkgs.fetchFromGitHub {
+            owner = "iiiGerardoiii";
+            repo = "mpv-hold-to-speedup";
+            rev = "3e6d012";
+            hash = "sha256-cEAye5M5Tk9MLSM0rtfzfRhxJyz7bjxfVenjDCkRUR4=";
+          }))
+          (simpleScript "hold-to-reverse.lua" "8175301" (pkgs.fetchFromGitHub {
+            owner = "iiiGerardoiii";
+            repo = "mpv-hold-to-reverse";
+            rev = "8175301";
+            hash = "sha256-v04685lnvx+dTBaGURaE4IAmO/rB6PwiwBOfXBrKZEo=";
+          }))
+        ]
       ];
 
       config = {
