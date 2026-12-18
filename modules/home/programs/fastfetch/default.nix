@@ -1,29 +1,30 @@
-{ lib, pkgs, ns, ... }:
+{ pkgs, ns, ... }:
 
-let
-  inherit (lib)
-  concatLines
-  pipe
-  readFile
-  splitString;
-in ns.enable {
+ns.enable {
   programs.fastfetch = {
     enable = true;
     settings = {
       logo = {
         type = "file";
-        source = pipe {
-          url = "https://raw.githubusercontent.com/4DBug/nix-ansi/bea824b1f863a4b0ee5e8c8f5c5e92e8207b3705/nix.txt";
-          hash = "sha256-K1qBJHAl+sTeeB1WrNbOWf2a/6QAWAXXPiSC2XFHI2E=";
-        } [
-          pkgs.fetchurl
-          readFile
-          (splitString "\n")
-          (map (x: "  ${x}"))
-          concatLines
-          (x: "\n${x}")
-          (pkgs.writeText "fastfetch-nix-logo")
-        ];
+
+        source = let
+          rev = "3be6d1d";
+        in pkgs.stdenvNoCC.mkDerivation {
+          pname = "fastfetch-nix-logo";
+          version = rev;
+          src = pkgs.fetchFromGitHub {
+            owner = "4DBug";
+            repo = "nix-ansi";
+            inherit rev;
+            hash = "sha256-QmoyLTDZu7gmkmU25FX6eNZfqqdYoqPaWGJnsSC+kg4=";
+          };
+          installPhase = ''
+            runHook preInstall
+            echo > $out                       # add space at top
+            sed -e 's/^/  /' nix.txt >> $out  # add 2 spaces to left of each line
+            runHook postInstall
+          '';
+        };
       };
       modules = [
         "title"
