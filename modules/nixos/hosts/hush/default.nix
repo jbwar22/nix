@@ -23,6 +23,7 @@
           bootTries = 2;
         };
         kernel.default = pkgs.linuxPackages_latest;
+        openvpn-socks.enable = true;
         virtualisation.enable = true;
         impermanence = {
           enable = true;
