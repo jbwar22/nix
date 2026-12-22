@@ -16,6 +16,13 @@
         };
       };
 
+      behavior = {
+        secrets = {
+          secretsDir = "/run/user/1001/agenix";
+          keyPath = "${config.home.homeDirectory}/.ssh/id_ed25519";
+        };
+      };
+
       programs = {
         bash.hostcolor = "\\033[38;5;160m";
         sway.brightnessDevice = "intel_backlight";
@@ -44,11 +51,6 @@
         wallpaper.dir = "/home/${config.home.username}/pictures/wallpapers/active";
         colorscheme = import ./colorscheme.nix;
       };
-    };
-
-    age = {
-      secretsDir = "/run/user/1001/agenix";
-      identityPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
     };
   };
 }

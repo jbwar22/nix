@@ -6,6 +6,7 @@ ns.enable {
       cursor-settings.enable = true;
       environment.enable = true;
       fonts.enable = true;
+      secrets.enable = true;
       xdg.enable = true;
     };
 

@@ -29,6 +29,10 @@ in{
             default.configured.audio.sink.0=alsa_output.usb-Universal_Audio_Volt_176_21502038005257-00.analog-stereo
           '';
         };
+        secrets = {
+          secretsDir = "/run/user/1000/agenix";
+          keyPath = "${config.home.homeDirectory}/.ssh/id_rsa";
+        };
       };
 
       programs = {
@@ -103,11 +107,6 @@ in{
         wallpaper.dir = "/home/${config.home.username}/pictures/wallpapers/active";
         colorscheme = import ./colorscheme.nix;
       };
-    };
-
-    age = {
-      secretsDir = "/run/user/1000/agenix";
-      identityPaths = [ "${config.home.homeDirectory}/.ssh/id_rsa" ];
     };
   };
 }

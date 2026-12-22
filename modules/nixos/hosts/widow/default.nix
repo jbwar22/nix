@@ -17,6 +17,7 @@
       behavior = {
         systemd-boot.enable = true;
         kernel.default = pkgs.linuxPackages_6_18;
+        secrets.keyPath = "/etc/ssh/ssh_host_ed25519_key";
       };
 
       programs = {

@@ -14,6 +14,7 @@ ns.enable {
       nix.enable = true;
       nix-ld.enable = true;
       skip-wait-online.enable = true;
+      secrets.enable = true;
       sysrq.enable = true;
       time.enable = true;
       upower.enable = true;

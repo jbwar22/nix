@@ -43,6 +43,7 @@
           ethernetKernelModules = [ "r8169" ];
           tpmRegister = "0x81000005";
         };
+        secrets.keyPath = "/etc/ssh/ssh_host_ed25519_key";
       };
 
       programs = {

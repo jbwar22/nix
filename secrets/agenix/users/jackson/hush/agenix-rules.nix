@@ -1,5 +1,6 @@
 let
-  keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDiOojnsKqTIJry1LND86oZe7EsGSJSwyBLK98SF0equ" ];
+  keys = import ./keys.nix;
 in {
   "shairport-password.age".publicKeys = keys;
+  "fcitx5-mozc-user_dictionary.age".publicKeys = keys;
 }

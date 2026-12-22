@@ -65,10 +65,5 @@
         cursor.definition = "fish";
       };
     };
-
-    age = {
-      secretsDir = "/run/user/1000/agenix";
-      # identityPaths = [ "${config.home.homeDirectory}/.ssh/id_ed25519" ];
-    };
   };
 }
