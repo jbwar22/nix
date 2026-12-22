@@ -116,6 +116,13 @@ in {
       (writeShellScriptBin "openvpn-socks" ''
         openvpn --config "$1" --dev ${tun} --route-nopull --persist-tun --ping 10
       '')
+      (writeShellScriptBin "openvpn-socks-keepalive" ''
+        set -e
+        while true; do
+          curl -x socks://127.0.0.1:${socksport} -s "$1"
+          sleep $2
+        done
+      '')
     ];
   };
 }
