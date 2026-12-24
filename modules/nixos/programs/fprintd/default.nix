@@ -1,4 +1,4 @@
-{ config, utils, ns, lib, ... }:
+{ config, utils, ns, pkgs, lib, ... }:
 
 let
   inherit (ns)
@@ -54,13 +54,32 @@ in {
           useDefaultRules = false;
           rules.auth = utils.pam.autoOrderRules [
             {
+              name = "exec_check_blank";
+              control = "[success=2 default=ignore]";
+              modulePath = "${pamcfg.package}/lib/security/pam_exec.so";
+              args = [
+                "quiet"
+                "expose_authtok"
+                "${pkgs.writeShellScript "check_blank" ''
+                  [ -z "$(${pkgs.coreutils}/bin/head -c1)" ]
+                ''}"
+              ];
+            }
+            {
               name = "unix";
-              control = "[success=3 new_authtok_reqd=3 default=ignore]";
+              control = "[success=4 new_authtok_reqd=5 default=ignore]";
               modulePath = pamcfg.pam_unixModulePath;
               settings = {
                 likeauth = true;
                 try_first_pass = true;
+                nodelay = true;
               };
+            }
+            {
+              name = "faildelay";
+              control = "optional";
+              modulePath = "${pamcfg.package}/lib/security/pam_faildelay.so";
+              settings.delay = 2000000; # microseconds
             }
             {
               name = "faillock_preauth";
@@ -73,6 +92,7 @@ in {
                 unlock_time = 0;
                 fail_interval = 604800;
                 dir = faillockDir;
+                nodelay = true;
               };
             }
             {
@@ -94,6 +114,7 @@ in {
                 unlock_time = 0;
                 fail_interval = 604800;
                 dir = faillockDir;
+                nodelay = true;
               };
             }
             {
@@ -105,6 +126,7 @@ in {
                 silent = true;
                 deny = 0;
                 dir = faillockDir;
+                nodelay = true;
               };
             }
             {
@@ -117,11 +139,11 @@ in {
       }
       (genAttrs cfg.newPamServices (_: {
         useDefaultRules = false;
-        rules.auth = utils.pam.autoOrderRules [{
+        rules.auth = mkForce (utils.pam.autoOrderRules [{
           name = "fprintd_unix_login_auth";
           control = "substack";
           modulePath = "fprintd_unix_login_auth";
-        }];
+        }]);
       }))
       (genAttrs cfg.replacePamServices (_: {
         rules.auth.login.modulePath = mkForce "fprintd_unix_login_auth";
