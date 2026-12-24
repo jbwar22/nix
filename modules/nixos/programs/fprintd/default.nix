@@ -35,38 +35,45 @@ in {
       enablePam = false;
     };
 
-    security.pam.services = let
-      lcfg = config.security.pam.services.login.rules.auth;
-      ruleOptsBasic = [ "args" "control" "enable" "modulePath" "settings" ];
-      ruleOptsAll = ruleOptsBasic ++ [ "order" ];
-      fixRule = rule: ruleOpts: extra: mkMerge [
-        (genAttrs ruleOpts (roptn: mkOverride 99 rule.${roptn}))
-        { enable = mkOverride 98 true; }
-        (mapAttrs (_: ropt: mkOverride 97 ropt) extra)
-      ];
-    in mkMerge [
+    security.pam.services = mkMerge [
       {
-        fprint_login_auth = {
+        fprintd_unix_login_auth = {
           useDefaultRules = false;
-          rules.auth = {
-            unix = fixRule lcfg.unix ruleOptsAll { };
-            fprintd = fixRule lcfg.fprintd ruleOptsBasic {
-              order = lcfg.unix.order + 1;
-            };
-            deny = fixRule lcfg.deny ruleOptsAll { };
-          };
+          rules.auth = utils.pam.autoOrderRules [
+            {
+              name = "unix";
+              control = "sufficient";
+              modulePath = config.security.pam.pam_unixModulePath;
+              settings = {
+                likeauth = true;
+                nodelay = false;
+                nullok = true;
+                try_first_pass = true;
+              };
+            }
+            {
+              name = "fprintd";
+              control = "sufficient";
+              modulePath = "${config.services.fprintd.package}/lib/security/pam_fprintd.so";
+            }
+            {
+              name = "deny";
+              control = "required";
+              modulePath = "${config.security.pam.package}/lib/security/pam_deny.so";
+            }
+          ];
         };
       }
       (genAttrs cfg.newPamServices (_: {
         useDefaultRules = false;
         rules.auth = utils.pam.autoOrderRules [{
-          name = "fprint_login_auth";
+          name = "fprintd_unix_login_auth";
           control = "substack";
-          modulePath = "fprint_login_auth";
+          modulePath = "fprintd_unix_login_auth";
         }];
       }))
       (genAttrs cfg.replacePamServices (_: {
-        rules.auth.login.modulePath = mkForce "fprint_login_auth";
+        rules.auth.login.modulePath = mkForce "fprintd_unix_login_auth";
       }))
     ];
 
