@@ -32,6 +32,7 @@ in {
 
     services.displayManager.sessionPackages = cfg.sessions;
 
+    # allow fingerprint at initial login, which is fine because we already disk unlocked with password
     custom.nixos.programs.fprintd.replacePamServices = [ "greetd" ];
 
     custom.nixos.behavior.impermanence.paths = [

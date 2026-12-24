@@ -9,6 +9,8 @@ let
   mkOption;
   inherit (lib.types)
   attrsOf
+  nullOr
+  str
   submodule;
   inherit (clib)
   mkEnumOption
@@ -27,7 +29,10 @@ in {
         user = mkStrOption "User";
         group = mkStrOption "Group";
         age = mkStrOption "Group";
-        argument = mkStrOption "Group";
+        argument = mkOption {
+          type = nullOr str;
+          description = "Group";
+        };
       };
     });
     default = {};
@@ -35,7 +40,10 @@ in {
 
   config = {
     systemd.tmpfiles.rules = mapAttrsToList (_: f:
-      "${f.type} ${f.path} ${f.mode} ${f.user} ${f.group} ${f.age} ${f.argument}"
+      let
+        arg = if f.argument == null then "" else " ${f.argument}";
+      in
+        "${f.type} ${f.path} ${f.mode} ${f.user} ${f.group} ${f.age}${arg}"
     ) cfg;
   };
 }

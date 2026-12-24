@@ -1,17 +1,22 @@
 { lib, clib, ns, ... }:
 
 let
+  inherit (ns)
+  cfg
+  opt;
   inherit (lib)
   mapAttrsToList
   mkOption;
   inherit (lib.types)
   attrsOf
+  nullOr
+  str
   submodule;
   inherit (clib)
   mkEnumOption
   mkStrOption;
 in {
-  options = ns.opt (mkOption {
+  options = opt (mkOption {
     description = "tmp file definitions";
     type = attrsOf (submodule {
       options = {
@@ -24,7 +29,10 @@ in {
         user = mkStrOption "User";
         group = mkStrOption "Group";
         age = mkStrOption "Group";
-        argument = mkStrOption "Group";
+        argument = mkOption {
+          type = nullOr str;
+          description = "Group";
+        };
       };
     });
     default = {};
@@ -32,7 +40,10 @@ in {
 
   config = {
     systemd.user.tmpfiles.rules = mapAttrsToList (_: f:
-      "${f.type} ${f.path} ${f.mode} ${f.user} ${f.group} ${f.age} ${f.argument}"
-    ) ns.cfg;
+      let
+        arg = if f.argument == null then "" else " ${f.argument}";
+      in
+        "${f.type} ${f.path} ${f.mode} ${f.user} ${f.group} ${f.age}${arg}"
+    ) cfg;
   };
 }

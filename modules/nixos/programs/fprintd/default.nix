@@ -6,15 +6,21 @@ let
   ecfg
   eopt;
   inherit (lib)
+  attrNames
   genAttrs
-  mapAttrs
+  genAttrs'
+  nameValuePair
   mkForce
   mkMerge
-  mkOption
-  mkOverride;
+  mkOption;
   inherit (lib.types)
   listOf
+  number
   str;
+
+  users = config.custom.common.opts.host.users;
+
+  faillockDir = "/run/fprint_faillock";
 in {
   options = eopt {
     newPamServices = mkOption {
@@ -27,6 +33,11 @@ in {
       default = [];
       description = "services to use pam fprint auth that already has an auth rule to use the login substack";
     };
+    faillockMaxTries = mkOption {
+      type = number;
+      default = 3;
+      description = "number of incorrect fingerprint attempts before faillock skips fprintd";
+    };
   };
 
   config = ecfg {
@@ -35,31 +46,71 @@ in {
       enablePam = false;
     };
 
-    security.pam.services = mkMerge [
+    security.pam.services = let
+      pamcfg = config.security.pam;
+    in mkMerge [
       {
         fprintd_unix_login_auth = {
           useDefaultRules = false;
           rules.auth = utils.pam.autoOrderRules [
             {
               name = "unix";
-              control = "sufficient";
-              modulePath = config.security.pam.pam_unixModulePath;
+              control = "[success=3 new_authtok_reqd=3 default=ignore]";
+              modulePath = pamcfg.pam_unixModulePath;
               settings = {
                 likeauth = true;
-                nodelay = false;
-                nullok = true;
                 try_first_pass = true;
               };
             }
             {
-              name = "fprintd";
-              control = "sufficient";
-              modulePath = "${config.services.fprintd.package}/lib/security/pam_fprintd.so";
+              name = "faillock_preauth";
+              control = "requisite";
+              modulePath = "${pamcfg.package}/lib/security/pam_faillock.so";
+              settings = {
+                preauth = true;
+                silent = true;
+                deny = cfg.faillockMaxTries;
+                unlock_time = 0;
+                fail_interval = 604800;
+                dir = faillockDir;
+              };
             }
             {
-              name = "deny";
-              control = "required";
-              modulePath = "${config.security.pam.package}/lib/security/pam_deny.so";
+              name = "fprintd";
+              control = "[success=1 default=ignore]";
+              modulePath = "${config.services.fprintd.package}/lib/security/pam_fprintd.so";
+              settings = {
+                max-tries = 1;
+              };
+            }
+            {
+              name = "faillock_authfail";
+              control = "[default=die]";
+              modulePath = "${pamcfg.package}/lib/security/pam_faillock.so";
+              settings = {
+                authfail = true;
+                silent = true;
+                deny = cfg.faillockMaxTries;
+                unlock_time = 0;
+                fail_interval = 604800;
+                dir = faillockDir;
+              };
+            }
+            {
+              name = "faillock_authsucc";
+              control = "optional";
+              modulePath = "${pamcfg.package}/lib/security/pam_faillock.so";
+              settings = {
+                authsucc = true;
+                silent = true;
+                deny = 0;
+                dir = faillockDir;
+              };
+            }
+            {
+              name = "permit";
+              control = "sufficient";
+              modulePath = "${pamcfg.package}/lib/security/pam_permit.so";
             }
           ];
         };
@@ -77,6 +128,32 @@ in {
       }))
     ];
 
-    custom.nixos.behavior.impermanence.paths = [ "/var/lib/fprint" ];
+    custom.nixos.behavior.tmpfiles = mkMerge [
+      {
+        "fprint_faillock" = {
+          type = "d";
+          path = faillockDir;
+          mode = "0755";
+          user = "root";
+          group = "root";
+          age = "-";
+        };
+      }
+      (genAttrs' (attrNames users) (username:
+        nameValuePair "fprint_faillock_${username}" {
+          type = "f";
+          path = "${faillockDir}/${username}";
+          mode = "600";
+          user = username;
+          group = "root";
+          age = "-";
+          argument = "-";
+        }
+      ))
+    ];
+
+    custom.nixos.behavior.impermanence.paths = [
+      { path = "/var/lib/fprint"; origin = "local"; }
+    ];
   };
 }
