@@ -32,6 +32,8 @@ in {
 
     services.displayManager.sessionPackages = cfg.sessions;
 
+    custom.nixos.programs.fprintd.replacePamServices = [ "greetd" ];
+
     custom.nixos.behavior.impermanence.paths = [
       { path = "/var/cache/tuigreet"; origin = "local"; }
     ];
