@@ -1,0 +1,16 @@
+Treat the power button the same as the enter key (submit password)
+
+---
+
+diff --git a/password.c b/password.c
+index 59f28c7..8ad8203 100644
+--- a/password.c
++++ b/password.c
+@@ -140,6 +140,7 @@ void swaylock_handle_key(struct swaylock_state *state,
+ 	switch (keysym) {
+ 	case XKB_KEY_KP_Enter: /* fallthrough */
+ 	case XKB_KEY_Return:
++ 	case XKB_KEY_XF86PowerOff:
+ 		submit_password(state);
+ 		break;
+ 	case XKB_KEY_Delete:

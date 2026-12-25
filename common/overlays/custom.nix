@@ -37,6 +37,12 @@ inputs: clib: final: prev: {
     });
   });
 
+  swaylock = (prev.swaylock.overrideAttrs {
+    patches = [
+      ./patches/swaylock-poweroff-submit.patch
+    ];
+  });
+
   # allow icon (bar) format for disk module
   waybar = (prev.waybar.overrideAttrs (oldAttrs: {
     patches = [
