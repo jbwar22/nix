@@ -1,4 +1,4 @@
-{ config, utils, ns, pkgs, lib, ... }:
+{ config, utils, ns, pkgs, lib, clib, ... }:
 
 let
   inherit (ns)
@@ -19,6 +19,8 @@ let
   str;
 
   users = config.custom.common.opts.host.users;
+
+  clibUtils = clib.utils utils;
 
   faillockDir = "/run/fprint_faillock";
 in {
@@ -52,10 +54,13 @@ in {
       {
         fprintd_unix_login_auth = {
           useDefaultRules = false;
-          rules.auth = utils.pam.autoOrderRules [
+          rules.auth = clibUtils.mkPamRules [
             {
               name = "exec_check_blank";
-              control = "[success=2 default=ignore]";
+              control = {
+                success = "faillock_preauth";
+                default = "ignore";
+              };
               modulePath = "${pamcfg.package}/lib/security/pam_exec.so";
               args = [
                 "quiet"
@@ -67,7 +72,11 @@ in {
             }
             {
               name = "unix";
-              control = "[success=5 new_authtok_reqd=5 default=ignore]";
+              control = {
+                success = "faillock_authsucc";
+                new_authtok_reqd = "faillock_authsucc";
+                default = "ignore";
+              };
               modulePath = pamcfg.pam_unixModulePath;
               settings = {
                 likeauth = true;
@@ -81,7 +90,11 @@ in {
             }
             {
               name = "faillock_preauth";
-              control = "[success=ok new_authtok_reqd=ok default=5]";
+              control = {
+                success = "ok";
+                new_authtok_reqd = "ok";
+                default = "echo_fprintd_disabled";
+              };
               modulePath = "${pamcfg.package}/lib/security/pam_faillock.so";
               settings = {
                 preauth = true;
@@ -101,7 +114,10 @@ in {
             }
             {
               name = "fprintd";
-              control = "[success=1 default=ignore]";
+              control = {
+                success = "faillock_authsucc";
+                default = "ignore";
+              };
               modulePath = "${config.services.fprintd.package}/lib/security/pam_fprintd.so";
               settings = {
                 max-tries = 1;
@@ -109,7 +125,9 @@ in {
             }
             {
               name = "faillock_authfail";
-              control = "[default=die]";
+              control = {
+                default = "die";
+              };
               modulePath = "${pamcfg.package}/lib/security/pam_faillock.so";
               settings = {
                 authfail = true;

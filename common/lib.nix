@@ -6,6 +6,7 @@ lib: let
   concat
   concatMap
   concatMapAttrs
+  concatMapAttrsStringSep
   concatStrings
   elem
   escapeShellArg
@@ -19,6 +20,7 @@ lib: let
   hasSuffix
   head
   imap0
+  isInt
   length
   listToAttrs
   mapAttrs
@@ -427,4 +429,31 @@ in rec {
 
   # escape string for use within single quotes in bash
   escapeSingleQuotes = replaceStrings [ "'" ] [ "'\\''" ];
+
+
+  # helpers taking nixpkgs utils argument
+  utils = utils: {
+    mkPamRules = rules: let
+      nameToIdx = pipe rules [
+        (imap0 (i: rule: nameValuePair rule.name i))
+        listToAttrs
+      ];
+      getIdx = name: throwIf (!(hasAttr name nameToIdx)) "bad jump to ${name}" (getAttr name nameToIdx);
+      getControlSubstring = i: n: v: 
+        if (isInt v) || (elem v [ "ignore" "bad" "die" "ok" "done" "reset" ])
+        then "${n}=${toString v}"
+        else let
+          jump = (getIdx v) - i - 1;
+        in throwIf (jump <= 0) "can't jump to ${v}" "${n}=${toString jump}";
+      parseControl = i: control:
+        if typeOf control == "string"
+        then control
+        else "[${concatMapAttrsStringSep " " (getControlSubstring i) control}]";
+    in pipe rules [
+      (imap0 (i: rule: (removeAttrs rule [ "control" ]) // {
+        control = parseControl i rule.control;
+      }))
+      utils.pam.autoOrderRules
+    ];
+  };
 }
