@@ -67,7 +67,7 @@ in {
             }
             {
               name = "unix";
-              control = "[success=4 new_authtok_reqd=4 default=ignore]";
+              control = "[success=5 new_authtok_reqd=5 default=ignore]";
               modulePath = pamcfg.pam_unixModulePath;
               settings = {
                 likeauth = true;
@@ -78,11 +78,10 @@ in {
               name = "unix_deny";
               control = "requisite";
               modulePath = "${pamcfg.package}/lib/security/pam_deny.so";
-              settings.delay = 2000000; # microseconds
             }
             {
               name = "faillock_preauth";
-              control = "requisite";
+              control = "[success=ok new_authtok_reqd=ok default=5]";
               modulePath = "${pamcfg.package}/lib/security/pam_faillock.so";
               settings = {
                 preauth = true;
@@ -93,6 +92,12 @@ in {
                 dir = faillockDir;
                 nodelay = true;
               };
+            }
+            {
+              name = "echo_fprintd_pre";
+              control = "optional";
+              modulePath = "${pamcfg.package}/lib/security/pam_echo.so";
+              settings.file = pkgs.writeText "echo_fprintd_pre" "Initializing fingerprint reader";
             }
             {
               name = "fprintd";
@@ -132,6 +137,17 @@ in {
               name = "permit";
               control = "sufficient";
               modulePath = "${pamcfg.package}/lib/security/pam_permit.so";
+            }
+            {
+              name = "echo_fprintd_disabled";
+              control = "optional";
+              modulePath = "${pamcfg.package}/lib/security/pam_echo.so";
+              settings.file = pkgs.writeText "echo_fprintd_disabled" "Fingerprint reader is disabled";
+            }
+            {
+              name = "faillock_deny";
+              control = "requisite";
+              modulePath = "${pamcfg.package}/lib/security/pam_deny.so";
             }
           ];
         };
