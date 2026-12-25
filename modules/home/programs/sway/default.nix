@@ -241,6 +241,11 @@ in {
             ${lock}
           ''}";
           qs-ipc = "${quickshell}/bin/qs ipc -i $(${quickshell}/bin/qs list --all --json | ${jq}/bin/jq -r '.[].id') call main";
+          swaylock-exec = mkIfElse swaylockcfg.enable (
+            mkIfElse xscreensavercfg.enable "exec ${ss-lock}" "exec ${lock}"
+          ) (
+            mkIf xscreensavercfg.enable "exec ${ss}"
+          );
         in lib.mkOptionDefault { # append to default behavior
 
           # Media keys: Audio
@@ -254,11 +259,8 @@ in {
           "XF86MonBrightnessDown" = mkIf (cfg.brightnessDevice != null) "exec ${scripts.brightness} down";
           "XF86Display" = "exec pkill -USR1 gammastep";
           "XF86Favorites" = mkIf swaylockcfg.enable "exec ${swaylock}/bin/swaylock -f && systemctl suspend";
-          "${modifier}+Shift+delete" = mkIfElse swaylockcfg.enable (
-            mkIfElse xscreensavercfg.enable "exec ${ss-lock}" "exec ${lock}"
-          ) (
-            mkIf xscreensavercfg.enable "exec ${ss}"
-          );
+          "XF86PowerOff" = swaylock-exec;
+          "${modifier}+Shift+delete" = swaylock-exec;
           "${modifier}+${alt}+Shift+delete" = mkIf (swaylockcfg.enable && xscreensavercfg.enable) "exec ${lock}";
 
           # Screenshot
