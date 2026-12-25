@@ -67,18 +67,17 @@ in {
             }
             {
               name = "unix";
-              control = "[success=4 new_authtok_reqd=5 default=ignore]";
+              control = "[success=4 new_authtok_reqd=4 default=ignore]";
               modulePath = pamcfg.pam_unixModulePath;
               settings = {
                 likeauth = true;
                 try_first_pass = true;
-                nodelay = true;
               };
             }
             {
-              name = "faildelay";
-              control = "optional";
-              modulePath = "${pamcfg.package}/lib/security/pam_faildelay.so";
+              name = "unix_deny";
+              control = "requisite";
+              modulePath = "${pamcfg.package}/lib/security/pam_deny.so";
               settings.delay = 2000000; # microseconds
             }
             {
