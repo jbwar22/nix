@@ -1,25 +1,44 @@
 { inputs, lib, pkgs, ns, ... }:
 
-ns.enable {
-  programs.quickshell = {
-    enable = true;
-    systemd.enable = true;
-    configs = {
-      default = inputs.shell;
-    };
+let
+  inherit (ns)
+  cfg
+  ecfg
+  eopt;
+  inherit (lib)
+  makeBinPath
+  mkEnableOption;
+in {
+  options = eopt {
+    brightnessWidget = mkEnableOption "brightness widget";
   };
 
-  systemd.user.services.quickshell.Service.Environment = [
-    "PATH=${
-      lib.makeBinPath ([
-        inputs.clonck.packages.${pkgs.stdenv.hostPlatform.system}.clonck
-        pkgs.bash
-        pkgs.coreutils
-        pkgs.jq
-        pkgs.procps
-        pkgs.sway
-        pkgs.sysstat
-      ])
-    }"
-  ];
+  config = ecfg {
+    programs.quickshell = {
+      enable = true;
+      systemd.enable = true;
+      configs = {
+        default = inputs.shell;
+      };
+    };
+
+    systemd.user.services.quickshell.Service.Environment = [
+      "PATH=${
+        makeBinPath [
+          pkgs.bash
+          pkgs.coreutils
+          pkgs.jq
+          pkgs.procps
+          pkgs.sway
+          pkgs.sysstat
+        ]
+      }"
+    ];
+
+    xdg.configFile."jbwar22-shell/config.json".text = builtins.toJSON {
+      widgets = {
+        brightness.enable = cfg.brightnessWidget;
+      };
+    };
+  };
 }

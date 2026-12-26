@@ -478,11 +478,11 @@
     "shell": {
       "flake": false,
       "locked": {
-        "lastModified": 1777178506,
-        "narHash": "sha256-A+y0G6YcPkQbxctbtpGhCSqiIXp86qaEQEH0kek27Ic=",
+        "lastModified": 1798293144,
+        "narHash": "sha256-jhHrg7O74vWFFomQOYT2AU3dXl4kbZ2m19rfjRpr2CI=",
         "owner": "jbwar22",
         "repo": "shell",
-        "rev": "f6b298e1327e9662519b7f41a254cef2a313dd71",
+        "rev": "013db255bf4ef321faa85974f633bad09a5fa410",
         "type": "github"
       },
       "original": {

@@ -43,7 +43,10 @@ in{
         bash.sourcedFiles = [ "/home/jackson/documents/scripts/monstrorc" ];
         mavica-ingest.enable = true;
         osu.enable = true;
-        quickshell.enable = true;
+        quickshell = {
+          enable = true;
+          brightnessWidget = true;
+        };
         rpcs3.enable = true;
       };
 
